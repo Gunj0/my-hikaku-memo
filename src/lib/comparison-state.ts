@@ -95,6 +95,37 @@ export function hasMeaningfulComparisonData(data: ComparisonData) {
   );
 }
 
+/** 入力内容が同じかを判定する。オブジェクトのキー順の違いは無視する。 */
+export function isSameComparisonData(
+  left: ComparisonData,
+  right: ComparisonData,
+) {
+  const serialize = (data: ComparisonData) =>
+    JSON.stringify([
+      data.category,
+      data.categoryMemo,
+      data.decisionPoints.map((point) => [
+        point.id,
+        point.name,
+        point.weight,
+        point.memo,
+      ]),
+      data.pointsMemo,
+      data.products.map((product) => [product.id, product.name, product.memo]),
+      data.productsMemo,
+      data.scores.map((score) => [
+        score.productId,
+        score.pointId,
+        score.score,
+        score.memo,
+      ]),
+      data.selectedProductId,
+      data.decisionMemo,
+    ]);
+
+  return serialize(left) === serialize(right);
+}
+
 export function getInitialStepForComparisonData(data: ComparisonData) {
   const hasStepOne = data.category.trim().length > 0;
   const hasStepTwo = data.decisionPoints.length > 0;

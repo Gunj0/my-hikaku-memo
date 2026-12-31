@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
 
-import { comparisonMemoPayloadSchema } from "@/lib/comparison-schemas";
-import { badRequestResponse, notFoundResponse, withAuth } from "@/lib/server/api";
+import { comparisonMemoUpdatePayloadSchema } from "@/lib/comparison-schemas";
 import {
+  badRequestResponse,
+  jsonError,
+  notFoundResponse,
+  withAuth,
+} from "@/lib/server/api";
+import {
+  MEMO_CONFLICT,
   deleteComparisonMemo,
   getComparisonMemo,
   updateComparisonMemo,
@@ -29,14 +35,24 @@ export const GET = withAuth<RouteContext>(async (userId, _request, context) => {
 
 export const PUT = withAuth<RouteContext>(async (userId, request, context) => {
   const json = await request.json().catch(() => null);
-  const parsed = comparisonMemoPayloadSchema.safeParse(json);
+  const parsed = comparisonMemoUpdatePayloadSchema.safeParse(json);
 
   if (!parsed.success) {
     return badRequestResponse("保存データの形式が正しくありません。");
   }
 
   const { memoId } = await context.params;
-  const memo = await updateComparisonMemo(userId, memoId, parsed.data);
+  const { expectedUpdatedAt, ...payload } = parsed.data;
+  const memo = await updateComparisonMemo(
+    userId,
+    memoId,
+    payload,
+    expectedUpdatedAt,
+  );
+
+  if (memo === MEMO_CONFLICT) {
+    return jsonError("このメモは別の画面や端末で更新されています。", 409);
+  }
 
   if (!memo) {
     return notFoundResponse(MEMO_NOT_FOUND_MESSAGE);

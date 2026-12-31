@@ -19,9 +19,13 @@ vi.mock("@/lib/server/user-profiles", async (importOriginal) => ({
   ensureUserProfile: vi.fn(async () => null),
 }));
 
-const { MEMO_LIMIT_REACHED, createComparisonMemo } = await import(
-  "@/lib/server/comparison-memos"
-);
+const {
+  MEMO_CONFLICT,
+  MEMO_LIMIT_REACHED,
+  createComparisonMemo,
+  getComparisonMemo,
+  updateComparisonMemo,
+} = await import("@/lib/server/comparison-memos");
 
 const USER_ID = "11111111-2222-3333-4444-555555555555";
 
@@ -114,5 +118,84 @@ describe("createComparisonMemo の件数上限", () => {
     const result = await createComparisonMemo(USER_ID, PAYLOAD);
 
     expect(result).toBe(MEMO_LIMIT_REACHED);
+  });
+});
+
+const STORED_ROW = {
+  id: "memo-uuid",
+  user_id: USER_ID,
+  title: PAYLOAD.title,
+  category: PAYLOAD.data.category,
+  data: JSON.stringify(PAYLOAD.data),
+  is_public: 0,
+  public_id: 7,
+  created_at: 1_700_000_000_000,
+  updated_at: 1_700_000_000_000,
+};
+
+describe("旧仕様の重要度を持つメモの読み取り", () => {
+  it("範囲外の weight を丸めて返し、メモ自体は失わない", async () => {
+    const data = {
+      ...PAYLOAD.data,
+      decisionPoints: [
+        { id: "p1", name: "価格", weight: 4, memo: "" },
+        { id: "p2", name: "重さ", weight: 1, memo: "" },
+      ],
+    };
+    database = createFakeD1Database(() => ({
+      first: { ...STORED_ROW, data: JSON.stringify(data) },
+    })).database;
+
+    const memo = await getComparisonMemo(USER_ID, "7");
+
+    expect(memo?.data.decisionPoints.map((point) => point.weight)).toEqual([
+      3, 1,
+    ]);
+  });
+});
+
+describe("updateComparisonMemo の競合検知", () => {
+  const EXPECTED = new Date(STORED_ROW.updated_at).toISOString();
+
+  function setupUpdate(changes: number, first: unknown) {
+    const fake = createFakeD1Database((sql) =>
+      sql.includes("UPDATE comparison_memos") ? { changes } : { first },
+    );
+
+    database = fake.database;
+    executed = fake.executed;
+  }
+
+  it("元にした版の updated_at を UPDATE の条件へバインドする", async () => {
+    setupUpdate(1, STORED_ROW);
+
+    const memo = await updateComparisonMemo(USER_ID, "7", PAYLOAD, EXPECTED);
+    const update = findStatement(executed, "UPDATE comparison_memos");
+
+    expect(memo).toMatchObject({ id: "7" });
+    expect(update?.sql).toContain("updated_at = ?8");
+    expect(update?.bindings[7]).toBe(STORED_ROW.updated_at);
+  });
+
+  it("版の指定が無ければ競合を判定しない", async () => {
+    setupUpdate(1, STORED_ROW);
+
+    await updateComparisonMemo(USER_ID, "7", PAYLOAD);
+
+    expect(
+      findStatement(executed, "UPDATE comparison_memos")?.bindings[7],
+    ).toBeNull();
+  });
+
+  it("行はあるが更新できなければ MEMO_CONFLICT、行が無ければ null を返す", async () => {
+    setupUpdate(0, STORED_ROW);
+    expect(await updateComparisonMemo(USER_ID, "7", PAYLOAD, EXPECTED)).toBe(
+      MEMO_CONFLICT,
+    );
+
+    setupUpdate(0, null);
+    expect(
+      await updateComparisonMemo(USER_ID, "7", PAYLOAD, EXPECTED),
+    ).toBeNull();
   });
 });

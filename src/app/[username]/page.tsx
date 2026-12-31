@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { formatDateTime } from "@/lib/format-date";
 import { buildMetadata, getRequestSiteUrl } from "@/lib/seo";
 import {
   getSession,
@@ -199,10 +200,10 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
                 </div>
                 <div className="text-xs leading-6 text-muted-foreground">
                   <div>
-                    作成: {new Date(memo.createdAt).toLocaleString("ja-JP")}
+                    作成: {formatDateTime(memo.createdAt)}
                   </div>
                   <div>
-                    更新: {new Date(memo.updatedAt).toLocaleString("ja-JP")}
+                    更新: {formatDateTime(memo.updatedAt)}
                   </div>
                 </div>
               </CardHeader>

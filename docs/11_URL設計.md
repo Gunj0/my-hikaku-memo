@@ -86,7 +86,7 @@
 | `/api/memos`          | GET      | 必須 | 自分の保存済みメモ一覧を取得する  | 200 `{ memos }`                    |
 | `/api/memos`          | POST     | 必須 | 比較メモを新規保存する            | 201 `{ memo }` / 400               |
 | `/api/memos/[memoId]` | GET      | 必須 | 自分の保存済みメモを 1 件取得する | 200 `{ memo }` / 404               |
-| `/api/memos/[memoId]` | PUT      | 必須 | 保存済みメモを更新する            | 200 `{ memo }` / 400 / 404         |
+| `/api/memos/[memoId]` | PUT      | 必須 | 保存済みメモを更新する            | 200 `{ memo }` / 400 / 404 / 409   |
 | `/api/memos/[memoId]` | DELETE   | 必須 | 保存済みメモを削除する            | 204 / 404                          |
 | `/api/profile`        | PATCH    | 必須 | プロフィールを更新する            | 200 プロフィール / 400 / 404 / 409 |
 | `/api/auth/*`         | GET/POST | ―    | Auth.js のハンドラ                | Auth.js の仕様に従う               |
@@ -96,6 +96,7 @@
 - 書き込み系のリクエストボディは `src/lib/comparison-schemas.ts` の Zod スキーマで検証し、不正な場合は 400 を返す。
 - `/api/memos/[memoId]` は `public_id` と `user_id` の組で対象を特定するため、他者のメモへは到達しない。
 - `/api/profile` は `name`（表示ユーザー名）と `username`（URL ハンドル）を個別に、または同時に受け付ける。どちらも指定が無い場合は 400 を返す。
+- `PUT /api/memos/[memoId]` は、編集の元にした `updatedAt` を `expectedUpdatedAt`（任意）で受け取る。保存済みの版と異なる場合は更新せず 409 を返す。省略時は競合を判定しない。
 - `username` の検証は `src/lib/username.ts` の `validateUsername` に従う。形式違反と予約語は 400、他ユーザーが使用中の場合は 409 を返す。
 - 片方だけ適用された中途半端な状態を作らないため、両項目の検証を済ませてから更新を実行する。
 

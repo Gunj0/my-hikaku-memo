@@ -2,8 +2,8 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 import { COMPARISON_MEMOS_MAX_COUNT_PER_USER } from "@/lib/comparison-limits";
 import {
-  comparisonDataSchema,
   comparisonMemoPayloadSchema,
+  storedComparisonDataSchema,
   type ComparisonMemoPayload,
 } from "@/lib/comparison-schemas";
 import {
@@ -69,6 +69,12 @@ const SITEMAP_MAX_MEMOS = 10_000;
  */
 export const MEMO_LIMIT_REACHED = "memo-limit-reached" as const;
 
+/**
+ * 編集の元にした版より新しい版が保存済みで、上書きしなかったことを表すセンチネル。
+ * 呼び出し側が 409 へ変換する。
+ */
+export const MEMO_CONFLICT = "memo-conflict" as const;
+
 function getDatabase() {
   const { env } = getCloudflareContext();
 
@@ -124,7 +130,7 @@ function mapMemo(row: ComparisonMemoRow): ComparisonMemo | null {
   try {
     return {
       ...mapSummary(row),
-      data: comparisonDataSchema.parse(JSON.parse(row.data)),
+      data: storedComparisonDataSchema.parse(JSON.parse(row.data)),
     };
   } catch {
     return null;
@@ -389,6 +395,7 @@ export async function updateComparisonMemo(
   userId: string,
   memoId: string,
   payload: ComparisonMemoPayload,
+  expectedUpdatedAt?: string,
 ) {
   const publicId = parseInt(memoId, 10);
 
@@ -400,6 +407,7 @@ export async function updateComparisonMemo(
   const normalized = normalizePayload(payload);
   const now = Date.now();
 
+  // 競合判定は UPDATE の条件に含める。先に SELECT して比べると、その隙間の更新を潰す。
   const result = await database
     .prepare(
       `
@@ -410,6 +418,7 @@ export async function updateComparisonMemo(
             is_public = ?6,
             updated_at = ?7
         WHERE public_id = ?1 AND user_id = ?2
+          AND (?8 IS NULL OR updated_at = ?8)
       `,
     )
     .bind(
@@ -420,11 +429,13 @@ export async function updateComparisonMemo(
       JSON.stringify(normalized.data),
       normalized.isPublic ? 1 : 0,
       now,
+      expectedUpdatedAt === undefined ? null : Date.parse(expectedUpdatedAt),
     )
     .run();
 
-  if (!result.meta.changed_db) {
-    return null;
+  if (!result.meta.changes) {
+    // 更新できなかった理由は「行が無い」か「別の版が保存済み」のどちらか。
+    return (await getComparisonMemo(userId, memoId)) ? MEMO_CONFLICT : null;
   }
 
   return getComparisonMemo(userId, memoId);

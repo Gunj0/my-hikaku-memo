@@ -62,7 +62,7 @@ URL の詳細（認証要否、クエリ、インデックス方針）は `docs/
 GadgetComparison
   ├─ StepIndicator（ステップ進捗）
   ├─ CategoryStep   (step 1) カテゴリ入力
-  ├─ PointsStep     (step 2) 比較ポイント設定（重要度 1-4）
+  ├─ PointsStep     (step 2) 比較ポイント設定（重要度 1-3）
   ├─ ProductsStep   (step 3) 候補製品登録
   ├─ EvaluationStep (step 4) 評価点入力（0-5 × 重要度 = 加重点）
   └─ DecisionStep   (step 5) 最終選択と結論メモ
@@ -73,7 +73,7 @@ GadgetComparison
 ### データモデル（`src/lib/types.ts`）
 
 - `ComparisonData` — 比較フロー全体の状態（category, decisionPoints, products, scores, selectedProductId, 各種 memo）
-- `DecisionPoint.weight` — 重要度 1-4（`DECISION_POINT_IMPORTANCE_OPTIONS` で定義）
+- `DecisionPoint.weight` — 重要度 1-3（`DECISION_POINT_IMPORTANCE_OPTIONS` で定義）
 - `ProductScore.score` — 評価点 0-5
 - 加重合計点: `Σ(score × weight)` で算出。最大点は `Σ(5 × weight)`
 
@@ -81,13 +81,14 @@ GadgetComparison
 
 - 未保存ドラフトは `localStorage` に退避（guest / ユーザー単位で分離）
 - 保存済みメモは Cloudflare D1 の `comparison_memos` テーブルへ保存（`data` カラムに `ComparisonData` を JSON シリアライズ）
+- 上書き保存は編集の元にした `updatedAt`（`expectedUpdatedAt`）を UPDATE 文の条件に含め、別端末の更新と競合したら 409 を返す
 - 1 ユーザーあたりの保存件数は 30 件（`COMPARISON_MEMOS_MAX_COUNT_PER_USER`）。上限判定は INSERT 文の条件として評価し、超過時は 409 を返す
 - **同一リクエスト内で重複する読み取りは `src/lib/server/request-scope.ts` を経由する。** `generateMetadata` とページ本体は同じリクエストで走るため、直接取得すると DB 往復が倍になる。書き込み直後に再取得する関数はここへ置かない（同一リクエスト内で更新前の値を返すため）
 - DB スキーマは `migrations/` の SQL が唯一の正。スキーマ変更時は新しい migration ファイルを追加し、`pnpm db:migrate:local`（ローカル）/ `pnpm db:migrate`（本番、`pnpm deploy` にも組み込み済み）で適用する
 
 ### バリデーション
 
-API への書き込みは `src/lib/comparison-schemas.ts` の Zod スキーマで検証。クライアント側は `src/lib/comparison-limits.ts` の上限値でクランプ。
+API への書き込みは `src/lib/comparison-schemas.ts` の Zod スキーマで検証。DB からの読み取りは旧仕様の値を丸める `storedComparisonDataSchema` を使う（書き込み用で読むと旧データが 404 になる）。クライアント側は `src/lib/comparison-limits.ts` の上限値でクランプ。
 
 ## レビュー観点
 

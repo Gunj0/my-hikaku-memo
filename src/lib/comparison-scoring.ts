@@ -25,6 +25,21 @@ export function getProductPointScore(
   );
 }
 
+/** 指定した候補 × 比較ポイントの評価メモを返す。無ければ空文字。 */
+export function getProductPointMemo(
+  scores: ProductScore[],
+  productId: string,
+  pointId: string,
+): string {
+  return (
+    scores
+      .find(
+        (score) => score.productId === productId && score.pointId === pointId,
+      )
+      ?.memo.trim() ?? ""
+  );
+}
+
 /**
  * 候補の加重合計点 Σ(score × weight)。未評価ポイントは 0 点として加算する。
  */

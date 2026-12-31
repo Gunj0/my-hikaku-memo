@@ -8,6 +8,7 @@ import {
   createInitialComparisonData,
   getInitialStepForComparisonData,
   hasMeaningfulComparisonData,
+  isSameComparisonData,
 } from "@/lib/comparison-state";
 import type {
   ComparisonData,
@@ -109,6 +110,24 @@ async function readResponse<T>(response: Response): Promise<T> {
   return json as T;
 }
 
+async function fetchMemo(memoId: string) {
+  const response = await fetch(`/api/memos/${memoId}`, { cache: "no-store" });
+  const { memo } = await readResponse<MemoDetailResponse>(response);
+
+  return memo;
+}
+
+function toMemoSummary(memo: ComparisonMemo): ComparisonMemoSummary {
+  return {
+    id: memo.id,
+    title: memo.title,
+    category: memo.category,
+    isPublic: memo.isPublic,
+    createdAt: memo.createdAt,
+    updatedAt: memo.updatedAt,
+  };
+}
+
 type UseComparisonDraftOptions = {
   initialMemoId?: string;
   onRequireAuth: () => void;
@@ -136,6 +155,8 @@ export function useComparisonDraft({
   const [memoTitle, setMemoTitle] = useState("");
   const [memoIsPublic, setMemoIsPublic] = useState(false);
   const [hasResolvedDraftRestore, setHasResolvedDraftRestore] = useState(false);
+  /** 編集中に別端末で更新されていた場合の最新版。非 null の間は選択ダイアログを出す。 */
+  const [conflictMemo, setConflictMemo] = useState<ComparisonMemo | null>(null);
   const [editorStatus, setEditorStatus] = useState<EditorStatus | null>(null);
 
   const latestDraftRef = useRef<PersistedComparisonDraft | null>(null);
@@ -533,6 +554,103 @@ export function useComparisonDraft({
     };
   }, [persistDraftForAuthRedirect]);
 
+  /** サーバー上の版で編集内容を丸ごと置き換える。 */
+  const applyServerMemo = useCallback(
+    (memo: ComparisonMemo, message: string) => {
+      const summary = toMemoSummary(memo);
+      const restoredData = cloneComparisonData(memo.data);
+      const restoredStep = getInitialStepForComparisonData(memo.data);
+
+      persistDraftToLocal(
+        buildDraft({
+          currentStep: restoredStep,
+          data: restoredData,
+          savedSnapshot: restoredData,
+          activeMemo: summary,
+          memoTitle: memo.title,
+          memoIsPublic: memo.isPublic,
+        }),
+      );
+      setData(restoredData);
+      setSavedSnapshot(cloneComparisonData(memo.data));
+      setCurrentStep(restoredStep);
+      setActiveMemo(summary);
+      setMemoTitle(memo.title);
+      setMemoIsPublic(memo.isPublic);
+      replaceEditorUrl(summary.id);
+      setEditorStatus({ tone: "success", message });
+    },
+    [buildDraft, persistDraftToLocal, replaceEditorUrl],
+  );
+
+  /**
+   * 復元したドラフトの元になった版が古くなっていないかを確かめる。
+   * 未編集なら最新版へ差し替え、編集中なら利用者に選んでもらう。
+   */
+  const reconcileWithServer = useCallback(
+    async (memoId: string) => {
+      // 取得できなくても編集は続けられる。古い版からの上書きは保存時に 409 で止まる。
+      const memo = await fetchMemo(memoId).catch(() => null);
+      const { activeMemo, data, savedSnapshot } = snapshotRef.current;
+
+      if (
+        !memo ||
+        activeMemo?.id !== memoId ||
+        Date.parse(memo.updatedAt) <= Date.parse(activeMemo.updatedAt)
+      ) {
+        return;
+      }
+
+      if (
+        savedSnapshot &&
+        isSameComparisonData(
+          normalizeComparisonDataToLimits(data),
+          normalizeComparisonDataToLimits(savedSnapshot),
+        )
+      ) {
+        applyServerMemo(memo, "別の端末で更新された内容を読み込みました。");
+        return;
+      }
+
+      setConflictMemo(memo);
+    },
+    [applyServerMemo],
+  );
+
+  /** 保存が競合で拒否されたときに、最新版を取得して選択を求める。 */
+  const requestConflictResolution = useCallback(async (memoId: string) => {
+    setConflictMemo(await fetchMemo(memoId));
+  }, []);
+
+  const resolveConflict = useCallback(
+    (choice: "latest" | "keep") => {
+      if (!conflictMemo) {
+        return;
+      }
+
+      setConflictMemo(null);
+
+      if (choice === "latest") {
+        applyServerMemo(conflictMemo, "最新の内容を読み込みました。");
+        return;
+      }
+
+      // 編集内容は残し、元にした版だけを最新へ進める。以後の上書き保存は利用者の意思とみなす。
+      const summary = toMemoSummary(conflictMemo);
+
+      persistDraftToLocal(
+        buildDraft({ activeMemo: summary, savedSnapshot: conflictMemo.data }),
+      );
+      setActiveMemo(summary);
+      setSavedSnapshot(cloneComparisonData(conflictMemo.data));
+      setEditorStatus({
+        tone: "success",
+        message: "編集中の内容を残しました。保存するとこの内容で上書きします。",
+      });
+    },
+    [applyServerMemo, buildDraft, conflictMemo, persistDraftToLocal],
+  );
+
   const loadMemoById = useCallback(
     async (
       memoId: string,
@@ -556,61 +674,21 @@ export function useComparisonDraft({
         return;
       }
 
-      setEditorStatus(null);
+      await fetchMemo(memoId)
+        .then((memo) => applyServerMemo(memo, "保存済みメモを読み込みました。"))
+        .catch((error: unknown) => {
+          const message =
+            error instanceof Error
+              ? error.message
+              : "保存済みメモを読み込めませんでした。";
+          setEditorStatus({ tone: "error", message });
 
-      try {
-        const response = await fetch(`/api/memos/${memoId}`, {
-          cache: "no-store",
+          if (message.includes("ログイン")) {
+            onRequireAuth();
+          }
         });
-        const { memo } = await readResponse<MemoDetailResponse>(response);
-        const summary = {
-          id: memo.id,
-          title: memo.title,
-          category: memo.category,
-          isPublic: memo.isPublic,
-          createdAt: memo.createdAt,
-          updatedAt: memo.updatedAt,
-        } satisfies ComparisonMemoSummary;
-        const restoredData = cloneComparisonData(memo.data);
-        const restoredStep = getInitialStepForComparisonData(memo.data);
-
-        persistDraftToLocal(
-          buildDraft({
-            currentStep: restoredStep,
-            data: restoredData,
-            savedSnapshot: restoredData,
-            activeMemo: summary,
-            memoTitle: memo.title,
-            memoIsPublic: memo.isPublic,
-          }),
-        );
-        setData(restoredData);
-        setSavedSnapshot(cloneComparisonData(memo.data));
-        setCurrentStep(restoredStep);
-        setActiveMemo(summary);
-        setMemoTitle(memo.title);
-        setMemoIsPublic(memo.isPublic);
-        replaceEditorUrl(summary.id);
-        setEditorStatus({
-          tone: "success",
-          message: "保存済みメモを読み込みました。",
-        });
-      } catch (error) {
-        const message =
-          error instanceof Error
-            ? error.message
-            : "保存済みメモを読み込めませんでした。";
-        setEditorStatus({
-          tone: "error",
-          message,
-        });
-
-        if (message.includes("ログイン")) {
-          onRequireAuth();
-        }
-      }
     },
-    [buildDraft, onRequireAuth, persistDraftToLocal, replaceEditorUrl],
+    [applyServerMemo, onRequireAuth],
   );
 
   useEffect(() => {
@@ -629,11 +707,15 @@ export function useComparisonDraft({
 
     if (
       status === "authenticated" &&
-      activeMemo?.id !== initialMemoId &&
       autoLoadAttemptedForRef.current !== initialMemoId
     ) {
       autoLoadAttemptedForRef.current = initialMemoId;
-      void loadMemoById(initialMemoId, { skipConfirm: true });
+
+      if (activeMemo?.id === initialMemoId) {
+        void reconcileWithServer(initialMemoId);
+      } else {
+        void loadMemoById(initialMemoId, { skipConfirm: true });
+      }
     }
   }, [
     activeMemo?.id,
@@ -641,6 +723,7 @@ export function useComparisonDraft({
     initialMemoId,
     loadMemoById,
     onRequireAuth,
+    reconcileWithServer,
     status,
   ]);
 
@@ -653,6 +736,7 @@ export function useComparisonDraft({
     memoTitle,
     memoIsPublic,
     editorStatus,
+    conflictMemo,
     // derived
     isAuthenticated,
     isAuthLoading,
@@ -671,5 +755,8 @@ export function useComparisonDraft({
     persistDraftToLocal,
     persistDraftForAuthRedirect,
     replaceEditorUrl,
+    requestConflictResolution,
+    resolveConflict,
+    dismissConflict: () => setConflictMemo(null),
   };
 }

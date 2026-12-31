@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { formatDateTime } from "@/lib/format-date";
 import {
   buildMetadata,
   getAbsoluteUrl,
@@ -170,7 +171,7 @@ export default async function Home() {
                             {getAuthorLabel(memo.author.name)}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            {new Date(memo.updatedAt).toLocaleString("ja-JP")}
+                            {formatDateTime(memo.updatedAt)}
                           </p>
                         </div>
                       </div>

@@ -16,10 +16,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  getProductPointMemo,
   getProductPointScore,
   getTopTotalScore,
   rankProductTotals,
 } from "@/lib/comparison-scoring";
+import { formatDateTime } from "@/lib/format-date";
 import { type PublicComparisonMemo } from "@/lib/types";
 import { getDisplayName, getUserInitials } from "@/lib/user-display";
 import { BadgeCheckIcon, TrophyIcon } from "lucide-react";
@@ -88,7 +90,7 @@ export function ComparisonMemoView({ memo }: ComparisonMemoViewProps) {
                 {getAuthorLabel(memo.author.name)}
               </p>
               <p className="text-xs text-muted-foreground">
-                更新: {new Date(memo.updatedAt).toLocaleString("ja-JP")}
+                更新: {formatDateTime(memo.updatedAt)}
               </p>
             </div>
           </div>
@@ -257,18 +259,34 @@ export function ComparisonMemoView({ memo }: ComparisonMemoViewProps) {
                 <TableBody>
                   {evaluationPoints.map((point) => (
                     <TableRow key={point.id}>
-                      <TableCell className="font-medium">
+                      <TableCell className="align-top font-medium">
                         {point.name}
                       </TableCell>
-                      {memo.data.products.map((product) => (
-                        <TableCell key={product.id} className="text-center">
-                          {getProductPointScore(
-                            memo.data.scores,
-                            product.id,
-                            point.id,
-                          )}
-                        </TableCell>
-                      ))}
+                      {memo.data.products.map((product) => {
+                        const scoreMemo = getProductPointMemo(
+                          memo.data.scores,
+                          product.id,
+                          point.id,
+                        );
+
+                        return (
+                          <TableCell
+                            key={product.id}
+                            className="text-center align-top"
+                          >
+                            {getProductPointScore(
+                              memo.data.scores,
+                              product.id,
+                              point.id,
+                            )}
+                            {scoreMemo ? (
+                              <p className="mx-auto mt-1 w-44 text-left text-xs leading-5 whitespace-pre-wrap wrap-anywhere text-muted-foreground">
+                                {scoreMemo}
+                              </p>
+                            ) : null}
+                          </TableCell>
+                        );
+                      })}
                     </TableRow>
                   ))}
                 </TableBody>

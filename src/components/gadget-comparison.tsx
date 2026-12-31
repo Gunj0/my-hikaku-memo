@@ -33,6 +33,7 @@ import {
   createInitialComparisonData,
   getInitialStepForComparisonData,
 } from "@/lib/comparison-state";
+import { formatDateTime } from "@/lib/format-date";
 import type {
   ComparisonData,
   ComparisonMemo,
@@ -98,6 +99,7 @@ export function GadgetComparison({ initialMemoId }: GadgetComparisonProps) {
     memoTitle,
     memoIsPublic,
     editorStatus,
+    conflictMemo,
     isAuthenticated,
     isAuthLoading,
     redirectTo,
@@ -113,6 +115,9 @@ export function GadgetComparison({ initialMemoId }: GadgetComparisonProps) {
     persistDraftToLocal,
     persistDraftForAuthRedirect,
     replaceEditorUrl,
+    requestConflictResolution,
+    resolveConflict,
+    dismissConflict,
   } = useComparisonDraft({ initialMemoId, onRequireAuth: openAuthDialog });
 
   const hasValidSelectedProduct = data.products.some(
@@ -161,7 +166,7 @@ export function GadgetComparison({ initialMemoId }: GadgetComparisonProps) {
   const stepGestureHandlers = useStepGestureNavigation({
     onPrev: handlePrev,
     onNext: handleNext,
-    enabled: !isSaveDialogOpen && !isAuthDialogOpen,
+    enabled: !isSaveDialogOpen && !isAuthDialogOpen && !conflictMemo,
   });
 
   const handleStepClick = (step: number) => {
@@ -214,6 +219,7 @@ export function GadgetComparison({ initialMemoId }: GadgetComparisonProps) {
       return;
     }
 
+    clearEditorStatus();
     setMemoTitle(
       clampComparisonShortText(
         activeMemo?.title ?? buildComparisonMemoTitle(data),
@@ -257,9 +263,19 @@ export function GadgetComparison({ initialMemoId }: GadgetComparisonProps) {
             title,
             data: normalizedData,
             isPublic: memoIsPublic,
+            ...(mode === "update" && activeMemo
+              ? { expectedUpdatedAt: activeMemo.updatedAt }
+              : {}),
           }),
         },
       );
+
+      if (mode === "update" && activeMemo && response.status === 409) {
+        setIsSaveDialogOpen(false);
+        await requestConflictResolution(activeMemo.id);
+        return;
+      }
+
       const { memo } = await readResponse<MemoDetailResponse>(response);
       const summary = {
         id: memo.id,
@@ -301,6 +317,7 @@ export function GadgetComparison({ initialMemoId }: GadgetComparisonProps) {
       });
 
       if (message.includes("ログイン")) {
+        setIsSaveDialogOpen(false);
         setIsAuthDialogOpen(true);
       }
     } finally {
@@ -468,6 +485,9 @@ export function GadgetComparison({ initialMemoId }: GadgetComparisonProps) {
             <p className="text-sm text-muted-foreground">
               カテゴリ: {data.category.trim() || "未設定"}
             </p>
+            {editorStatus?.tone === "error" ? (
+              <InlineNotice tone="error" message={editorStatus.message} />
+            ) : null}
           </div>
           <DialogFooter>
             <Button
@@ -493,6 +513,36 @@ export function GadgetComparison({ initialMemoId }: GadgetComparisonProps) {
             >
               {isSaving ? <Spinner /> : <SaveIcon className="w-4 h-4" />}
               {activeMemo ? "上書き保存" : "保存"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={conflictMemo !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            dismissConflict();
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>別の画面や端末で更新されています</DialogTitle>
+            <DialogDescription>
+              編集を始めたあとに、このメモの新しい内容が保存されました
+              {conflictMemo
+                ? `（${formatDateTime(conflictMemo.updatedAt)}）`
+                : ""}
+              。どちらの内容で続けるか選んでください。
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => resolveConflict("keep")}>
+              編集中の内容を残す
+            </Button>
+            <Button onClick={() => resolveConflict("latest")}>
+              最新の内容を読み込む
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -555,7 +605,7 @@ export function GadgetComparison({ initialMemoId }: GadgetComparisonProps) {
         <footer className="sticky bottom-0 bg-background/82 backdrop-blur-md">
           <div className="mx-auto max-w-6xl px-4 py-3">
             <div className="space-y-3">
-              {editorStatus ? (
+              {editorStatus && !isSaveDialogOpen ? (
                 <InlineNotice
                   tone={editorStatus.tone}
                   message={editorStatus.message}
