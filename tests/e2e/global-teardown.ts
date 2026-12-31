@@ -1,7 +1,9 @@
+import { executeLocalD1 } from "./support/local-d1";
+import { buildPublicMemoCleanupStatements } from "./support/public-memo";
 import { cleanupTestUser } from "./support/test-user";
 
 /**
- * 全テスト終了後にテストユーザーの行をローカル D1 から片付ける。
+ * 全テスト終了後にテストユーザーと公開メモの行をローカル D1 から片付ける。
  *
  * setup 側でも消しているが、それだけだと「次の実行まで残る」ことになり、
  * テストが作った公開メモが開発中のホーム一覧や sitemap.xml に載ってしまう。
@@ -13,4 +15,5 @@ import { cleanupTestUser } from "./support/test-user";
  */
 export default function globalTeardown() {
   cleanupTestUser();
+  executeLocalD1(buildPublicMemoCleanupStatements());
 }

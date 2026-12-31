@@ -120,7 +120,8 @@ Auth.js は `session.strategy: "database"` なので、この行と Cookie だ�
 - ログイン状態のテストは `tests/e2e/*.auth.spec.ts` に置く（`chromium-auth` プロジェクトが自動で拾う）
 - 未ログインのテストは従来どおり `tests/e2e/*.spec.ts`（`chromium` プロジェクト）
 - テストユーザーの定義は `tests/e2e/support/test-user.ts`。setup で作り直し、全テスト終了後に globalTeardown が削除するため、テストが作ったメモはローカル D1 に残らない
-- ローカル D1 のテストユーザー行（`e2e-test-user`）を作成・削除するので、`pnpm test:e2e` はローカル D1 を使う環境（手元または CI）のみで実行すること
+- 未ログインで公開メモを開くテストは `tests/e2e/public-memo.spec.ts`。専用の公開メモを `tests/e2e/support/public-memo.ts` で用意する
+- ローカル D1 のテストユーザー行（`e2e-test-user` と `e2e-public-user`）を作成・削除するので、`pnpm test:e2e` はローカル D1 を使う環境（手元または CI）のみで実行すること
 
 ### CI
 
