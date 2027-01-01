@@ -7,9 +7,6 @@ import { getDisplayName } from "@/lib/user-display";
 
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 };
 
-/** next/og の既定は 1 年間の immutable。編集や非公開化が反映されるよう短くする。 */
-const OG_IMAGE_HEADERS = { "Cache-Control": "public, max-age=86400" };
-
 const SITE_NAME = "あなたの比較メモ";
 const FONT_NAME = "Noto Sans JP";
 const COLOR = {
@@ -301,7 +298,6 @@ export async function renderSiteOgImage() {
       fonts: await loadFonts(
         `${SITE_NAME}${SITE_COPY.headline.join("")}${SITE_COPY.description}${SITE_COPY.footer}`,
       ),
-      headers: OG_IMAGE_HEADERS,
     },
   );
 }
@@ -407,7 +403,6 @@ export async function renderMemoOgImage(memo: PublicComparisonMemo) {
       fonts: await loadFonts(
         `${SITE_NAME}${title}${label}${conclusion}${reason}${footer}…`,
       ),
-      headers: OG_IMAGE_HEADERS,
     },
   );
 }
