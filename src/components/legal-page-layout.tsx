@@ -35,7 +35,7 @@ export function LegalPageLayout({
       <Card className="border-border/80 bg-card/76">
         <CardHeader className="space-y-3">
           <div className="space-y-2">
-            <CardTitle className="text-2xl leading-tight md:text-3xl">
+            <CardTitle as="h1" className="text-2xl leading-tight md:text-3xl">
               {title}
             </CardTitle>
             <CardDescription className="text-sm leading-6 text-muted-foreground">

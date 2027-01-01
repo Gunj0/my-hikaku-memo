@@ -16,7 +16,7 @@
 - 比較編集などの操作系は、ユーザーに紐づかない固定セグメント（`/edit`、`/settings`）としてルート直下に置く。これらは `RESERVED_USERNAMES` で予約する。
 - 比較フローはステップごとに URL を分けず、`/edit` の 1 URL 内で状態遷移する。
 - 旧 `/memos` 名前空間は互換ルートを残さず削除する。
-- 公開対象 URL は canonical、OGP、sitemap.xml に一貫して現れ、非公開・操作系 URL は noindex と robots.txt の双方で除外する。
+- 公開対象 URL は canonical、OGP、sitemap.xml に一貫して現れ、非公開・操作系 URL は noindex で除外する。
 
 ## 3. 画面 URL 一覧
 
@@ -51,6 +51,7 @@
 - `public_id` は `INTEGER PRIMARY KEY AUTOINCREMENT` で採番する（migration 0003）。SQLite が原子的に単調増加させるため、同時保存でも採番が衝突しない。削除しても採番は巻き戻らないため、共有済みの URL が別のメモを指すことはない。
 - 連番であるため URL は総当たりで列挙できる。これは**受容した設計判断**である。閲覧可否は「公開メモである」または「閲覧者が所有者である」で必ず判定しており、列挙しても非公開メモの中身と存在は得られない。外部から観測できるのは累計メモ数と作成順序に限られ、短く共有しやすい URL の利点がこれを上回ると判断した。非公開メモの秘匿性が要件になった場合は、この判断を見直して不透明な識別子へ移行すること。
 - 数値として解釈できない値、0 以下の値は取得層で `null` を返し、画面では 404、API では 404 応答となる。
+- `memoId` は先頭が 0 でない数字だけを受け付ける。`3abc` や `03` のような表記は 404 とし、同じメモの URL が複数できないようにする。
 - 閲覧可否条件は「公開メモである」または「閲覧者が所有者である」。いずれも満たさない場合は存在有無を区別せず 404 を返す。
 
 ### 4.2 `username`
@@ -116,8 +117,9 @@
 | `/{username}/{memoId}/opengraph-image` | メモ個別の OGP 画像                       | `src/app/[username]/[memoId]/opengraph-image.tsx` |
 | `/icon.png` ほかアイコン各種           | favicon、テーマ別アイコン、Apple アイコン | `public/`                                         |
 
-- robots.txt は `/` を許可し、`/api/`、`/edit`、`/settings` を拒否する。`Sitemap` と `Host` にはサイト URL を出力する。
+- robots.txt は `/` を許可し、`/api/` を拒否する。`/edit` と `/settings` は拒否せず `noindex` で除外する（拒否するとクローラーが `noindex` を読めないため）。`Sitemap` と `Host` にはサイト URL を出力する。
 - sitemap.xml には `/`、法務 3 ページ、公開メモの `/{username}/{public_id}`、および公開メモを 1 件以上持つユーザーの `/{username}` を列挙する。非公開メモ、公開メモを持たないプロフィール、`/edit`、`/settings` は含めない。
+- sitemap.xml の `lastmod` は、メモは更新日時、プロフィールは公開メモの最終更新日時とする。実際の更新日時を持たない `/` と法務ページには付けない。
 - robots.txt と sitemap.xml は `force-dynamic` を明示し、リクエスト時点の公開メモとサイト URL を反映する。
 - `/{username}/{memoId}/opengraph-image` は非公開メモに対しても既定文言の画像を返す。メモ本文は含めないため公開情報の漏洩は起きない。
 

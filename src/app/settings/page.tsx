@@ -42,7 +42,7 @@ export default async function SettingsPage() {
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
         <Card className="border-border/80 bg-card/78">
           <CardHeader>
-            <CardTitle className="text-2xl">アカウント設定</CardTitle>
+            <CardTitle as="h1" className="text-2xl">アカウント設定</CardTitle>
             <CardDescription>
               設定を変更するには Google ログインが必要です。
             </CardDescription>

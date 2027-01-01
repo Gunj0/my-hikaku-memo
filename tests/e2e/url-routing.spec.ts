@@ -32,13 +32,20 @@ test("予約語のパスは動的セグメントに食われない", async ({ pa
   await expect(page).toHaveURL("/terms");
 });
 
-test("robots.txt は新しい操作系パスを拒否する", async ({ request }) => {
+test("操作系のパスは robots.txt で塞がず noindex で除外する", async ({ request }) => {
   const response = await request.get("/robots.txt");
   const body = await response.text();
 
-  expect(body).toContain("Disallow: /edit");
-  expect(body).toContain("Disallow: /settings");
-  expect(body).not.toContain("/memos");
+  expect(body).toContain("Disallow: /api/");
+  // クロールを拒否すると noindex が読まれない。
+  expect(body).not.toContain("/edit");
+  expect(body).not.toContain("/settings");
+
+  for (const path of ["/edit", "/settings"]) {
+    const html = await (await request.get(path)).text();
+
+    expect(html, path).toMatch(/<meta name="robots" content="noindex/);
+  }
 });
 
 test("sitemap.xml は /{username}/{memoId} 形式で公開メモを列挙する", async ({

@@ -81,6 +81,14 @@ function getDatabase() {
   return (env as CloudflareEnv & { DB: D1Database }).DB;
 }
 
+/**
+ * URL の memoId を public_id へ変換する。正規の表記以外は null を返す。
+ * parseInt だと `3abc` や `03` でもメモが開き、同じ内容の URL が無数にできてしまう。
+ */
+function parsePublicId(memoId: string) {
+  return /^[1-9]\d{0,14}$/.test(memoId) ? Number(memoId) : null;
+}
+
 function toIsoString(timestamp: number) {
   return new Date(timestamp).toISOString();
 }
@@ -192,9 +200,9 @@ export async function listComparisonMemos(userId: string) {
 }
 
 export async function getComparisonMemo(userId: string, memoId: string) {
-  const publicId = parseInt(memoId, 10);
+  const publicId = parsePublicId(memoId);
 
-  if (!Number.isInteger(publicId) || publicId <= 0) {
+  if (publicId === null) {
     return null;
   }
 
@@ -315,9 +323,9 @@ export async function getPublicComparisonMemo(
   memoId: string,
   viewerUserId?: string,
 ) {
-  const publicId = parseInt(memoId, 10);
+  const publicId = parsePublicId(memoId);
 
-  if (!Number.isInteger(publicId) || publicId <= 0) {
+  if (publicId === null) {
     return null;
   }
 
@@ -397,9 +405,9 @@ export async function updateComparisonMemo(
   payload: ComparisonMemoPayload,
   expectedUpdatedAt?: string,
 ) {
-  const publicId = parseInt(memoId, 10);
+  const publicId = parsePublicId(memoId);
 
-  if (!Number.isInteger(publicId) || publicId <= 0) {
+  if (publicId === null) {
     return null;
   }
 
@@ -442,9 +450,9 @@ export async function updateComparisonMemo(
 }
 
 export async function deleteComparisonMemo(userId: string, memoId: string) {
-  const publicId = parseInt(memoId, 10);
+  const publicId = parsePublicId(memoId);
 
-  if (!Number.isInteger(publicId) || publicId <= 0) {
+  if (publicId === null) {
     return false;
   }
 

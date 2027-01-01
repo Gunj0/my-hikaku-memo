@@ -11,30 +11,38 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // 公開メモを 1 件以上持つユーザーのプロフィールのみ掲載する。
   // `/{username}` の noIndex 条件と一致させること。
-  const publicProfiles = [...new Set(publicMemos.map((memo) => memo.username))]
-    .sort()
-    .map((username) => ({
+  // lastModified は実際の更新日時が分かるものにだけ付ける。毎回現在時刻を返すと、
+  // 検索エンジンが sitemap 全体の lastmod を信用しなくなる。
+  // publicMemos は更新の新しい順なので、各ユーザーの最初の 1 件が最終更新になる。
+  const profileUpdatedAt = new Map<string, string>();
+
+  for (const memo of publicMemos) {
+    if (!profileUpdatedAt.has(memo.username)) {
+      profileUpdatedAt.set(memo.username, memo.updatedAt);
+    }
+  }
+
+  const publicProfiles = [...profileUpdatedAt]
+    .sort(([left], [right]) => (left < right ? -1 : 1))
+    .map(([username, updatedAt]) => ({
       url: getAbsoluteUrl(`/${username}`, siteUrl),
-      lastModified: new Date(),
+      lastModified: new Date(updatedAt),
       changeFrequency: "weekly" as const,
       priority: 0.5,
     }));
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: getAbsoluteUrl("/terms", siteUrl),
-      lastModified: new Date(),
       changeFrequency: "yearly",
       priority: 0.2,
     },
     {
       url: getAbsoluteUrl("/privacy", siteUrl),
-      lastModified: new Date(),
       changeFrequency: "yearly",
       priority: 0.2,
     },
     {
       url: getAbsoluteUrl("/commercial-disclosure", siteUrl),
-      lastModified: new Date(),
       changeFrequency: "yearly",
       priority: 0.2,
     },
@@ -43,7 +51,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     {
       url: getAbsoluteUrl("/", siteUrl),
-      lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1,
     },

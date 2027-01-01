@@ -187,7 +187,9 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
               <CardHeader className="gap-3 md:flex-row md:items-start md:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle className="text-lg">{memo.title}</CardTitle>
+                    <CardTitle as="h3" className="text-lg">
+                      {memo.title}
+                    </CardTitle>
                     {isOwner ? (
                       <span className="rounded-full border border-border/70 px-2 py-0.5 text-[11px] text-muted-foreground">
                         {getVisibilityLabel(memo.isPublic)}
