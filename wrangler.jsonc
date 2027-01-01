@@ -9,9 +9,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "my-hikaku-memo",
-  "main": ".open-next/worker.js",
+  // OpenNext の worker を包み、未ログイン向けのページをキャッシュから返す。
+  "main": "worker.ts",
   "compatibility_date": "2026-05-08",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "version_metadata": {
+    // ページキャッシュのキーに使い、デプロイのたびに古い HTML を無効にする。
+    "binding": "CF_VERSION_METADATA",
+  },
   "assets": {
     "binding": "ASSETS",
     "directory": ".open-next/assets",

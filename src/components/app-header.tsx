@@ -2,7 +2,7 @@
 
 import { PlusCircleIcon, type LucideIcon } from "lucide-react";
 import { signIn, useSession } from "next-auth/react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 
 import { GoogleSignInButton } from "@/components/google-sign-in-button";

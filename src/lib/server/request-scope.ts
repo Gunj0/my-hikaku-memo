@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { cache } from "react";
 
 import { auth } from "@/auth";
@@ -5,6 +6,7 @@ import {
   getPublicComparisonMemo,
   listComparisonMemosByUsername,
 } from "@/lib/server/comparison-memos";
+import { hasSessionCookie } from "@/lib/session-cookie";
 import { getUserProfileByUsername } from "@/lib/server/user-profiles";
 
 /**
@@ -26,8 +28,17 @@ import { getUserProfileByUsername } from "@/lib/server/user-profiles";
  * 渡してから呼ぶ。呼び出し側の書き方に依存させない。
  */
 
-/** セッション解決。1 回ごとに session コールバックが users を SELECT するため重複が高くつく。 */
-export const getSession = cache(async () => auth());
+/**
+ * セッション解決。1 回ごとに session コールバックが users を SELECT するため重複が高くつく。
+ * セッション Cookie が無ければ未ログインと確定するので、Auth.js を動かさない。
+ */
+export const getSession = cache(async () => {
+  const cookieStore = await cookies();
+
+  return hasSessionCookie(cookieStore.getAll().map(({ name }) => name))
+    ? auth()
+    : null;
+});
 
 export const getUserProfileByUsernameCached = cache(getUserProfileByUsername);
 

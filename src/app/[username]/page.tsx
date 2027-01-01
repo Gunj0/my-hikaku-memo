@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { DeleteMemoButton } from "@/components/delete-memo-button";
