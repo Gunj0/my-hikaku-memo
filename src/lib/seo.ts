@@ -220,18 +220,22 @@ export function buildMetadata({
 }
 
 const MEMO_DESCRIPTION_MAX_LENGTH = 120;
+/** 長い名前が並んでも、決定理由のために残しておく文字数。 */
+const MEMO_DESCRIPTION_REASON_MIN_LENGTH = 30;
 
 /**
  * メモ詳細の description。検索結果で内容が伝わるよう、候補・観点・結論を載せる。
  * 定型文だけだと全メモがほぼ同じ説明になり、検索エンジンに使われにくい。
+ *
+ * 長いときに末尾から切ると結論と理由が先に消えるため、その分を確保したうえで
+ * カテゴリと比較内容は収まる場合だけ入れる。
  */
 export function buildMemoDescription(input: {
   title: string;
   category: string;
-  authorName: string;
   data: ComparisonData;
 }) {
-  const { title, category, authorName, data } = input;
+  const { title, category, data } = input;
   const joinNames = (items: { name: string }[]) =>
     items
       .map((item) => item.name.trim())
@@ -245,12 +249,25 @@ export function buildMemoDescription(input: {
     ?.name.trim();
   const reason = data.decisionMemo.trim().replace(/\s+/g, " ");
 
-  const description = [
-    `${authorName}さんの比較メモ「${title}」${category ? `（${category}）` : ""}。`,
-    products ? `${products}${points ? `を${points}で` : "を"}比較。` : "",
-    selected ? `結論は${selected}。` : "",
-    reason,
-  ].join("");
+  let head = `「${title}」の比較メモ。`;
+  const conclusion = selected ? `結論は${selected}。` : "";
+  const reservedLength =
+    conclusion.length +
+    Math.min(reason.length, MEMO_DESCRIPTION_REASON_MIN_LENGTH);
+
+  for (const detail of [
+    category ? `カテゴリは${category}。` : "",
+    products ? `${products}を${points ? `${points}で` : ""}比較。` : "",
+  ]) {
+    if (
+      head.length + detail.length + reservedLength <=
+      MEMO_DESCRIPTION_MAX_LENGTH
+    ) {
+      head += detail;
+    }
+  }
+
+  const description = `${head}${conclusion}${reason}`;
 
   return description.length > MEMO_DESCRIPTION_MAX_LENGTH
     ? `${description.slice(0, MEMO_DESCRIPTION_MAX_LENGTH - 1)}…`

@@ -80,7 +80,6 @@ export async function generateMetadata({
     description: buildMemoDescription({
       title: memo.title,
       category: memo.category,
-      authorName: getAuthorNameLabel(memo.author.name),
       data: memo.data,
     }),
     path: canonicalPath,
@@ -111,7 +110,6 @@ export default async function MemoDetailPage({ params }: MemoDetailPageProps) {
     description: buildMemoDescription({
       title: memo.title,
       category: memo.category,
-      authorName: getAuthorNameLabel(memo.author.name),
       data: memo.data,
     }),
     path: canonicalPath,

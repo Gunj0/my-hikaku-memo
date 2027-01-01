@@ -16,12 +16,12 @@ const data: ComparisonData = {
   selectedProductId: "a",
   decisionMemo: "低くまで\n下がるため",
 };
-const base = { title: "昇降デスク", category: "デスク", authorName: "山田" };
+const base = { title: "昇降デスク", category: "デスク" };
 
 describe("buildMemoDescription", () => {
   it("候補・観点・結論・理由を含める", () => {
     expect(buildMemoDescription({ ...base, data })).toBe(
-      "山田さんの比較メモ「昇降デスク」（デスク）。候補A、候補Bを価格で比較。結論は候補A。低くまで 下がるため",
+      "「昇降デスク」の比較メモ。カテゴリはデスク。候補A、候補Bを価格で比較。結論は候補A。低くまで 下がるため",
     );
   });
 
@@ -38,7 +38,7 @@ describe("buildMemoDescription", () => {
           decisionMemo: "",
         },
       }),
-    ).toBe("山田さんの比較メモ「昇降デスク」。");
+    ).toBe("「昇降デスク」の比較メモ。");
   });
 
   it("長い場合は 120 文字に収める", () => {
@@ -49,6 +49,32 @@ describe("buildMemoDescription", () => {
 
     expect(description).toHaveLength(120);
     expect(description.endsWith("…")).toBe(true);
+  });
+
+  it("名前がすべて上限の長さでも結論と理由を残す", () => {
+    const long = (head: string) => head.padEnd(30, "長");
+    const description = buildMemoDescription({
+      title: long("題"),
+      category: long("類"),
+      data: {
+        ...data,
+        products: ["甲", "乙", "丙"].map((name, index) => ({
+          id: index === 0 ? "a" : name,
+          name: long(name),
+          memo: "",
+        })),
+        decisionPoints: ["価", "重", "色"].map((name) => ({
+          id: name,
+          name: long(name),
+          weight: 3,
+          memo: "",
+        })),
+        decisionMemo: "静かだったから",
+      },
+    });
+
+    expect(description.length).toBeLessThanOrEqual(120);
+    expect(description).toContain(`結論は${long("甲")}。静かだったから`);
   });
 });
 
