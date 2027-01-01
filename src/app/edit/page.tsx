@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = await getRequestSiteUrl();
 
   return buildMetadata({
-    title: "新しい比較メモを作成 | オレの比較メモ",
+    title: "新しい比較メモを作成 | あなたの比較メモ",
     description: "ガジェットや家電の新しい比較メモを作成する画面です。",
     path: "/edit",
     noIndex: true,

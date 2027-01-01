@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 
 const DEFAULT_SITE_URL = "http://localhost:3000";
-const SITE_NAME = "オレの比較メモ";
+const SITE_NAME = "あなたの比較メモ";
 const DEFAULT_OG_IMAGE = "/ogp.png";
 
 function normalizeSiteUrl(value?: string) {

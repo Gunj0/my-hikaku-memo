@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { LegalPageLayout } from "@/components/legal-page-layout";
 import { buildMetadata, getAbsoluteUrl, getRequestSiteUrl } from "@/lib/seo";
 
-const title = "特定商取引法に基づく表記 | オレの比較メモ";
+const title = "特定商取引法に基づく表記 | あなたの比較メモ";
 const description =
-  "オレの比較メモの運営者情報、提供価格、支払い方法、返品・キャンセル条件などを記載した特定商取引法に基づく表記です。";
+  "あなたの比較メモの運営者情報、提供価格、支払い方法、返品・キャンセル条件などを記載した特定商取引法に基づく表記です。";
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = await getRequestSiteUrl();
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     path: "/commercial-disclosure",
-    keywords: ["特定商取引法", "特商法", "オレの比較メモ"],
+    keywords: ["特定商取引法", "特商法", "あなたの比較メモ"],
     siteUrl,
   });
 }
@@ -30,7 +30,7 @@ export default async function CommercialDisclosurePage() {
     url: getAbsoluteUrl("/commercial-disclosure", siteUrl),
     isPartOf: {
       "@type": "WebSite",
-      name: "オレの比較メモ",
+      name: "あなたの比較メモ",
       url: getAbsoluteUrl("/", siteUrl),
     },
   };

@@ -79,7 +79,7 @@ export async function generateMetadata({
 
   if (!profile) {
     return buildMetadata({
-      title: "ユーザーが見つかりません | オレの比較メモ",
+      title: "ユーザーが見つかりません | あなたの比較メモ",
       description: "指定されたユーザーは見つかりませんでした。",
       // 存在しないハンドルはそのまま canonical に載せない。`//evil.com` のような値だと
       // getAbsoluteUrl の new URL() が別オリジンへ解決してしまうため、1 セグメントに閉じ込める。
@@ -94,7 +94,7 @@ export async function generateMetadata({
   const publicMemos = await listComparisonMemosByUsernameCached(profile.username);
 
   return buildMetadata({
-    title: `${profile.name}さんの比較メモ | オレの比較メモ`,
+    title: `${profile.name}さんの比較メモ | あなたの比較メモ`,
     description: `${profile.name}さんが公開している比較メモの一覧です。`,
     path: `/${profile.username}`,
     noIndex: publicMemos.length === 0,

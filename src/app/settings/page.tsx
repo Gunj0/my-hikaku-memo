@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = await getRequestSiteUrl();
 
   return buildMetadata({
-    title: "アカウント設定 | オレの比較メモ",
+    title: "アカウント設定 | あなたの比較メモ",
     description: "表示ユーザー名とユーザーIDを変更する設定画面です。",
     path: "/settings",
     noIndex: true,

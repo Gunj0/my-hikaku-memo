@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return buildMetadata({
     title:
-      "オレの比較メモ | ガジェットや家電の比較メモを残す、あなたのためのアプリ",
+      "あなたの比較メモ | ガジェットや家電の比較・選んだ理由を残せるメモアプリ",
     description:
       "ガジェットや家電の比較ポイント、評価、最終判断をまとめて残せる比較メモアプリ。公開メモを閲覧しながら自分の比較メモもすぐ作成できます。",
     path: "/",
@@ -58,7 +58,7 @@ export default async function Home() {
   const websiteJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "オレの比較メモ",
+    name: "あなたの比較メモ",
     url: getAbsoluteUrl("/", siteUrl),
     inLanguage: "ja-JP",
     description:
@@ -68,7 +68,7 @@ export default async function Home() {
   const softwareApplicationJsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "オレの比較メモ",
+    name: "あなたの比較メモ",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     inLanguage: "ja-JP",
@@ -218,7 +218,7 @@ export default async function Home() {
         <div className="flex flex-col gap-3 md:flex-row items-center md:justify-between max-w-3xl mx-auto">
           <div className="flex flex-row items-center gap-4 my-2 md:my-0">
             <p className="font-medium text-foreground/85">
-              &copy;オレの比較メモ
+              &copy;あなたの比較メモ
             </p>
             <a
               href="https://x.com/gunj0dev"

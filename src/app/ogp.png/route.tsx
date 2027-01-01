@@ -69,7 +69,7 @@ export async function GET(request: Request) {
             style={{ verticalAlign: "middle" }}
             alt="icon"
           />
-          <div style={{ fontSize: 75, fontWeight: 700 }}>オレの比較メモ</div>
+          <div style={{ fontSize: 75, fontWeight: 700 }}>あなたの比較メモ</div>
         </div>
         <div
           style={{

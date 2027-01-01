@@ -63,7 +63,7 @@ export function AppHeader() {
                   height={128}
                   className="text-center h-7 w-7"
                 />
-                オレの比較メモ β
+                あなたの比較メモ β
               </p>
             </Link>
           </div>
@@ -129,7 +129,7 @@ export function AppHeader() {
                       height={48}
                       className="text-center mr-2"
                     />
-                    <span className="text-xl font-bold">オレの比較メモ β</span>
+                    <span className="text-xl font-bold">あなたの比較メモ β</span>
                   </p>
                   <DialogTitle className="text-center">
                     無料で作り始められます
