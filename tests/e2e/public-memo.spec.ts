@@ -150,6 +150,11 @@ test("OGP 画像は版番号付きの URL で PNG を返す", async ({ page, req
 
     expect(response.status(), path).toBe(200);
     expect(response.headers()["content-type"], path).toContain("image/png");
+
+    // 非公開化がすぐ反映されるよう、メモの画像は共有キャッシュに残さない。
+    if (path === memoPath) {
+      expect(response.headers()["cache-control"]).toBe("private, no-cache");
+    }
   }
 });
 

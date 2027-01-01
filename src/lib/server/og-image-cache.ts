@@ -19,7 +19,7 @@ export async function getCachedOgImage(
   )?.default;
 
   if (!cache) {
-    return render();
+    return toImageResponse(await (await render()).arrayBuffer());
   }
 
   const cacheKey = `https://og-image.my-hikaku-memo.com${key}`;
@@ -46,12 +46,15 @@ export async function getCachedOgImage(
   return toImageResponse(body);
 }
 
-/** 閲覧側には短い期限を付け、非公開化や編集が反映されるようにする。 */
+/**
+ * 閲覧側や途中のキャッシュには保存させない。保存されると、非公開にした後も
+ * 公開中かどうかの確認を通らずに古い画像が返り続ける。
+ */
 function toImageResponse(body: ArrayBuffer) {
   return new Response(body, {
     headers: {
       "Content-Type": "image/png",
-      "Cache-Control": "public, max-age=86400",
+      "Cache-Control": "private, no-cache",
     },
   });
 }
