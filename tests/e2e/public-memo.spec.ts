@@ -127,3 +127,24 @@ test("sitemap.xml の lastmod は実際の更新日時だけを載せる", async
   expect(find("/terms")).not.toContain("<lastmod>");
   expect(find(`/${PUBLIC_MEMO_USER.username}`)).toContain("<lastmod>");
 });
+
+test("OGP 画像は版番号付きの URL で PNG を返す", async ({ page, request }) => {
+  const memoPath = await findPublicMemoPath(page);
+
+  for (const [path, pattern] of [
+    ["/", /\/ogp\.png\?v=\d+$/],
+    [memoPath, /\/opengraph-image\?v=\d+-\d+$/],
+  ] as const) {
+    await page.goto(path);
+    const image = page.locator('meta[property="og:image"]');
+
+    await expect(image).toHaveCount(1);
+    await expect(image).toHaveAttribute("content", pattern);
+
+    const url = new URL((await image.getAttribute("content")) ?? "");
+    const response = await request.get(`${url.pathname}${url.search}`);
+
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["content-type"], path).toContain("image/png");
+  }
+});
