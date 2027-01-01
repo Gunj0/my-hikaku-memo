@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { LegalPageLayout } from "@/components/legal-page-layout";
 import { buildMetadata, getAbsoluteUrl, getRequestSiteUrl } from "@/lib/seo";
 
-const title = "利用規約 | オレの比較メモ";
+const title = "利用規約 | あなたの比較メモ";
 const description =
-  "オレの比較メモの利用条件、禁止事項、免責事項などを定めた利用規約です。";
+  "あなたの比較メモの利用条件、禁止事項、免責事項などを定めた利用規約です。";
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = await getRequestSiteUrl();
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     path: "/terms",
-    keywords: ["利用規約", "比較メモ", "オレの比較メモ"],
+    keywords: ["利用規約", "比較メモ", "あなたの比較メモ"],
     siteUrl,
   });
 }
@@ -30,7 +30,7 @@ export default async function TermsPage() {
     url: getAbsoluteUrl("/terms", siteUrl),
     isPartOf: {
       "@type": "WebSite",
-      name: "オレの比較メモ",
+      name: "あなたの比較メモ",
       url: getAbsoluteUrl("/", siteUrl),
     },
   };
@@ -39,14 +39,14 @@ export default async function TermsPage() {
     <LegalPageLayout
       title="利用規約"
       description="本サービスの利用条件、禁止事項、免責事項を記載しています。"
-      updatedAt="2026年6月3日"
+      updatedAt="2027年1月1日"
       jsonLd={jsonLd}
     >
       <section className="space-y-3">
         <h2>第1条 適用</h2>
         <p>
           本利用規約は、Gunj0
-          が提供する「オレの比較メモ」（以下「本サービス」）の利用条件を定めるものです。利用者は、本サービスを利用した時点で本規約に同意したものとみなします。
+          が提供する「あなたの比較メモ」（以下「本サービス」）の利用条件を定めるものです。利用者は、本サービスを利用した時点で本規約に同意したものとみなします。
         </p>
       </section>
 

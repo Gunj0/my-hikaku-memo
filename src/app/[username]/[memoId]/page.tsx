@@ -63,7 +63,7 @@ export async function generateMetadata({
 
   if (!memo) {
     return buildMetadata({
-      title: "比較メモが見つかりません | オレの比較メモ",
+      title: "比較メモが見つかりません | あなたの比較メモ",
       description: "指定された比較メモは見つからないか、閲覧できません。",
       // 見つからない URL の値をそのまま canonical に載せない。`//evil.com` のような値だと
       // getAbsoluteUrl の new URL() が別オリジンへ解決してしまうため、1 セグメントに閉じ込める。
@@ -76,7 +76,7 @@ export async function generateMetadata({
   const canonicalPath = `/${memo.author.username}/${memo.id}`;
 
   return buildMetadata({
-    title: `${memo.title} | オレの比較メモ`,
+    title: `${memo.title} | あなたの比較メモ`,
     description: buildMemoDescription({
       title: memo.title,
       category: memo.category,

@@ -63,7 +63,7 @@ export function ComparisonMemoView({ memo }: ComparisonMemoViewProps) {
               </span>
               {memo.isOwner ? (
                 <span className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-foreground">
-                  あなたの比較メモ
+                  自分の比較メモ
                 </span>
               ) : null}
             </div>

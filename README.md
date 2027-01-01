@@ -1,4 +1,4 @@
-# オレの比較メモ
+# あなたの比較メモ
 
 https://my-hikaku-memo.com/
 

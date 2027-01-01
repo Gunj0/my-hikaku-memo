@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     ...buildMetadata({
-      title: "オレの比較メモ | あなただけの比較・選択理由を残そう",
+      title: "あなたの比較メモ | 比較・選択理由を残そう",
       description:
         "ガジェットや家電の比較・選択理由をしっかり残して整理できる比較メモアプリ。共有も簡単。購入後の満足度アップや、次の買い物の参考に。",
       path: "/",

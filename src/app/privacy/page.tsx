@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { LegalPageLayout } from "@/components/legal-page-layout";
 import { buildMetadata, getAbsoluteUrl, getRequestSiteUrl } from "@/lib/seo";
 
-const title = "プライバシーポリシー | オレの比較メモ";
+const title = "プライバシーポリシー | あなたの比較メモ";
 const description =
-  "オレの比較メモで取得する情報、その利用目的、第三者提供、問い合わせ窓口を定めたプライバシーポリシーです。";
+  "あなたの比較メモで取得する情報、その利用目的、第三者提供、問い合わせ窓口を定めたプライバシーポリシーです。";
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = await getRequestSiteUrl();
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     path: "/privacy",
-    keywords: ["プライバシーポリシー", "個人情報", "オレの比較メモ"],
+    keywords: ["プライバシーポリシー", "個人情報", "あなたの比較メモ"],
     siteUrl,
   });
 }
@@ -30,7 +30,7 @@ export default async function PrivacyPage() {
     url: getAbsoluteUrl("/privacy", siteUrl),
     isPartOf: {
       "@type": "WebSite",
-      name: "オレの比較メモ",
+      name: "あなたの比較メモ",
       url: getAbsoluteUrl("/", siteUrl),
     },
   };

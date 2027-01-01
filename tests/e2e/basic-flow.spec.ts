@@ -67,7 +67,7 @@ test("ホーム初期表示でヘッダーを表示する", async ({ page }) => 
   await page.goto("/");
 
   await expect(
-    page.getByRole("link", { name: /My Hikaku Memo オレの比較メモ β/ }),
+    page.getByRole("link", { name: /My Hikaku Memo あなたの比較メモ β/ }),
   ).toBeVisible();
 
   const signInTrigger = page.getByRole("button", { name: "ログイン" });

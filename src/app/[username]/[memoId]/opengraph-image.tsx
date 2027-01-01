@@ -58,7 +58,7 @@ export default async function OpenGraphImage({ params }: MemoImageProps) {
             color: "rgba(255,255,255,0.76)",
           }}
         >
-          <div>オレの比較メモ</div>
+          <div>あなたの比較メモ</div>
           <div>公開メモ</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
