@@ -10,6 +10,7 @@ import {
   buildMemoDescription,
   buildMetadata,
   getAbsoluteUrl,
+  getMemoOgImagePath,
   getRequestSiteUrl,
   serializeJsonLd,
 } from "@/lib/seo";
@@ -83,7 +84,10 @@ export async function generateMetadata({
       data: memo.data,
     }),
     path: canonicalPath,
-    image: getAbsoluteUrl(`${canonicalPath}/opengraph-image`, siteUrl),
+    image: getAbsoluteUrl(
+      getMemoOgImagePath(canonicalPath, memo.updatedAt),
+      siteUrl,
+    ),
     type: "article",
     publishedTime: memo.createdAt,
     modifiedTime: memo.updatedAt,
@@ -113,7 +117,10 @@ export default async function MemoDetailPage({ params }: MemoDetailPageProps) {
       data: memo.data,
     }),
     path: canonicalPath,
-    image: getAbsoluteUrl(`${canonicalPath}/opengraph-image`, siteUrl),
+    image: getAbsoluteUrl(
+      getMemoOgImagePath(canonicalPath, memo.updatedAt),
+      siteUrl,
+    ),
     publishedTime: memo.createdAt,
     modifiedTime: memo.updatedAt,
     authorName: getAuthorNameLabel(memo.author.name),

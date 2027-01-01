@@ -5,7 +5,11 @@ import { headers } from "next/headers";
 
 const DEFAULT_SITE_URL = "http://localhost:3000";
 const SITE_NAME = "あなたの比較メモ";
-const DEFAULT_OG_IMAGE = "/ogp.png";
+/**
+ * OGP 画像の版。SNS は画像を URL 単位で長く保持するため、デザインを変えたら上げる。
+ */
+const OG_IMAGE_VERSION = 2;
+const DEFAULT_OG_IMAGE = `/ogp.png?v=${OG_IMAGE_VERSION}`;
 
 function normalizeSiteUrl(value?: string) {
   if (!value) {
@@ -217,6 +221,11 @@ export function buildMetadata({
         },
     metadataBase: new URL(resolvedSiteUrl),
   };
+}
+
+/** メモ個別の OGP 画像のパス。編集後は更新日時で URL が変わり、新しい画像になる。 */
+export function getMemoOgImagePath(memoPath: string, updatedAt: string) {
+  return `${memoPath}/opengraph-image?v=${OG_IMAGE_VERSION}-${Date.parse(updatedAt)}`;
 }
 
 const MEMO_DESCRIPTION_MAX_LENGTH = 120;

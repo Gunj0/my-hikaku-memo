@@ -113,7 +113,7 @@
 | -------------------------------------- | ----------------------------------------- | ------------------------------------------------- |
 | `/robots.txt`                          | クロール許可設定                          | `src/app/robots.ts`                               |
 | `/sitemap.xml`                         | サイトマップ                              | `src/app/sitemap.ts`                              |
-| `/ogp.png`                             | 既定の OGP 画像                           | `src/app/ogp.png/route.tsx`                       |
+| `/ogp.png`                             | 既定の OGP 画像                           | `src/app/ogp.png/route.ts`                        |
 | `/{username}/{memoId}/opengraph-image` | メモ個別の OGP 画像                       | `src/app/[username]/[memoId]/opengraph-image.tsx` |
 | `/icon.png` ほかアイコン各種           | favicon、テーマ別アイコン、Apple アイコン | `public/`                                         |
 
@@ -121,7 +121,8 @@
 - sitemap.xml には `/`、法務 3 ページ、公開メモの `/{username}/{public_id}`、および公開メモを 1 件以上持つユーザーの `/{username}` を列挙する。非公開メモ、公開メモを持たないプロフィール、`/edit`、`/settings` は含めない。
 - sitemap.xml の `lastmod` は、メモは更新日時、プロフィールは公開メモの最終更新日時とする。実際の更新日時を持たない `/` と法務ページには付けない。
 - robots.txt と sitemap.xml は `force-dynamic` を明示し、リクエスト時点の公開メモとサイト URL を反映する。
-- `/{username}/{memoId}/opengraph-image` は非公開メモに対しても既定文言の画像を返す。メモ本文は含めないため公開情報の漏洩は起きない。
+- `/{username}/{memoId}/opengraph-image` は、公開メモのタイトル、選んだ候補、決定理由、得点を描く。非公開・存在しないメモには既定の画像（`/ogp.png` と同じ）を返し、内容は含めない。
+- OGP 画像の URL には版番号 `?v=` を付ける。SNS は画像を URL 単位で保持するため、デザインを変えたら `src/lib/seo.ts` の `OG_IMAGE_VERSION` を上げる。メモ個別の画像は更新日時も含め、編集後に新しい画像へ切り替わるようにする。
 
 ## 9. 絶対 URL の解決
 
