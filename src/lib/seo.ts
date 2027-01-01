@@ -1,4 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import type { ComparisonData } from "@/lib/types";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 
@@ -218,6 +219,61 @@ export function buildMetadata({
   };
 }
 
+const MEMO_DESCRIPTION_MAX_LENGTH = 120;
+
+/**
+ * メモ詳細の description。検索結果で内容が伝わるよう、候補・観点・結論を載せる。
+ * 定型文だけだと全メモがほぼ同じ説明になり、検索エンジンに使われにくい。
+ */
+export function buildMemoDescription(input: {
+  title: string;
+  category: string;
+  authorName: string;
+  data: ComparisonData;
+}) {
+  const { title, category, authorName, data } = input;
+  const joinNames = (items: { name: string }[]) =>
+    items
+      .map((item) => item.name.trim())
+      .filter(Boolean)
+      .slice(0, 3)
+      .join("、");
+  const products = joinNames(data.products);
+  const points = joinNames(data.decisionPoints);
+  const selected = data.products
+    .find((product) => product.id === data.selectedProductId)
+    ?.name.trim();
+  const reason = data.decisionMemo.trim().replace(/\s+/g, " ");
+
+  const description = [
+    `${authorName}さんの比較メモ「${title}」${category ? `（${category}）` : ""}。`,
+    products ? `${products}${points ? `を${points}で` : "を"}比較。` : "",
+    selected ? `結論は${selected}。` : "",
+    reason,
+  ].join("");
+
+  return description.length > MEMO_DESCRIPTION_MAX_LENGTH
+    ? `${description.slice(0, MEMO_DESCRIPTION_MAX_LENGTH - 1)}…`
+    : description;
+}
+
+/** パンくずの構造化データ。先頭から順に渡す。 */
+export function buildBreadcrumbJsonLd(
+  items: { name: string; path: string }[],
+  siteUrl: string,
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: getAbsoluteUrl(item.path, siteUrl),
+    })),
+  };
+}
+
 export function buildArticleJsonLd(input: {
   title: string;
   description: string;
@@ -226,6 +282,7 @@ export function buildArticleJsonLd(input: {
   publishedTime: string;
   modifiedTime: string;
   authorName: string;
+  authorPath: string;
   siteUrl?: string;
 }) {
   const resolvedSiteUrl = normalizeSiteUrl(input.siteUrl ?? getSiteUrl());
@@ -244,6 +301,7 @@ export function buildArticleJsonLd(input: {
     author: {
       "@type": "Person",
       name: input.authorName,
+      url: getAbsoluteUrl(input.authorPath, resolvedSiteUrl),
     },
     publisher: {
       "@type": "Organization",

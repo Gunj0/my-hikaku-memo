@@ -6,6 +6,8 @@ import { ComparisonMemoView } from "@/components/comparison-memo-view";
 import { Button } from "@/components/ui/button";
 import {
   buildArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  buildMemoDescription,
   buildMetadata,
   getAbsoluteUrl,
   getRequestSiteUrl,
@@ -25,16 +27,6 @@ type MemoDetailPageProps = {
     memoId: string;
   }>;
 };
-
-function buildMemoDescription(
-  title: string,
-  category: string,
-  authorName: string,
-) {
-  const categoryLabel = category || "未設定";
-
-  return `${authorName}が作成した「${title}」の比較メモです。カテゴリは${categoryLabel}。比較ポイントや最終判断を閲覧できます。`;
-}
 
 function getAuthorNameLabel(name: string | null) {
   return name?.trim() || "匿名ユーザー";
@@ -85,11 +77,12 @@ export async function generateMetadata({
 
   return buildMetadata({
     title: `${memo.title} | オレの比較メモ`,
-    description: buildMemoDescription(
-      memo.title,
-      memo.category,
-      getAuthorNameLabel(memo.author.name),
-    ),
+    description: buildMemoDescription({
+      title: memo.title,
+      category: memo.category,
+      authorName: getAuthorNameLabel(memo.author.name),
+      data: memo.data,
+    }),
     path: canonicalPath,
     image: getAbsoluteUrl(`${canonicalPath}/opengraph-image`, siteUrl),
     type: "article",
@@ -115,28 +108,49 @@ export default async function MemoDetailPage({ params }: MemoDetailPageProps) {
   const canonicalPath = `/${memo.author.username}/${memo.id}`;
   const articleJsonLd = buildArticleJsonLd({
     title: memo.title,
-    description: buildMemoDescription(
-      memo.title,
-      memo.category,
-      getAuthorNameLabel(memo.author.name),
-    ),
+    description: buildMemoDescription({
+      title: memo.title,
+      category: memo.category,
+      authorName: getAuthorNameLabel(memo.author.name),
+      data: memo.data,
+    }),
     path: canonicalPath,
     image: getAbsoluteUrl(`${canonicalPath}/opengraph-image`, siteUrl),
     publishedTime: memo.createdAt,
     modifiedTime: memo.updatedAt,
     authorName: getAuthorNameLabel(memo.author.name),
+    authorPath: `/${memo.author.username}`,
     siteUrl,
   });
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd(
+    [
+      { name: "ホーム", path: "/" },
+      {
+        name: `${getAuthorNameLabel(memo.author.name)}さんの比較メモ`,
+        path: `/${memo.author.username}`,
+      },
+      { name: memo.title, path: canonicalPath },
+    ],
+    siteUrl,
+  );
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-3">
       {memo.isPublic ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(articleJsonLd),
-          }}
-        />
+        <>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: serializeJsonLd(articleJsonLd),
+            }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: serializeJsonLd(breadcrumbJsonLd),
+            }}
+          />
+        </>
       ) : null}
       <section className="flex flex-col gap-3 justify-between">
         <div className="flex flex-wrap gap-3 justify-between items-center">

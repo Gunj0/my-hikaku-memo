@@ -68,7 +68,7 @@ export function ComparisonMemoView({ memo }: ComparisonMemoViewProps) {
               ) : null}
             </div>
             <div>
-              <CardTitle className="text-2xl leading-tight">
+              <CardTitle as="h1" className="text-2xl leading-tight">
                 {memo.title}
               </CardTitle>
               <CardDescription className="mt-2 text-sm">
@@ -100,7 +100,7 @@ export function ComparisonMemoView({ memo }: ComparisonMemoViewProps) {
       {selectedProduct ? (
         <Card className="border-success/35 bg-success/10">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-xl">
+            <CardTitle as="h2" className="flex items-center gap-2 text-xl">
               <BadgeCheckIcon className="h-5 w-5 text-success" />
               このメモの結論
             </CardTitle>
@@ -119,7 +119,7 @@ export function ComparisonMemoView({ memo }: ComparisonMemoViewProps) {
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(20rem,1fr)]">
         <Card className="border-border/80 bg-card/72">
           <CardHeader>
-            <CardTitle className="text-xl">比較結果</CardTitle>
+            <CardTitle as="h2" className="text-xl">比較結果</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {productTotals.length === 0 ? (
@@ -160,7 +160,7 @@ export function ComparisonMemoView({ memo }: ComparisonMemoViewProps) {
 
         <Card className="border-border/80 bg-card/72">
           <CardHeader>
-            <CardTitle className="text-xl">メモ概要</CardTitle>
+            <CardTitle as="h2" className="text-xl">メモ概要</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-muted-foreground">
             <div className="rounded-lg border border-border/70 bg-background/40 p-3">
@@ -190,7 +190,7 @@ export function ComparisonMemoView({ memo }: ComparisonMemoViewProps) {
 
       <Card className="border-border/80 bg-card/72">
         <CardHeader>
-          <CardTitle className="text-xl">比較ポイント一覧</CardTitle>
+          <CardTitle as="h2" className="text-xl">比較ポイント一覧</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {memo.data.decisionPoints.map((point) => (
@@ -219,7 +219,7 @@ export function ComparisonMemoView({ memo }: ComparisonMemoViewProps) {
 
       <Card className="border-border/80 bg-card/72">
         <CardHeader>
-          <CardTitle className="text-xl">候補と評価表</CardTitle>
+          <CardTitle as="h2" className="text-xl">候補と評価表</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">

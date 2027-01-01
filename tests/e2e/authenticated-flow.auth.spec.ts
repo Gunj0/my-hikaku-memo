@@ -92,9 +92,8 @@ test("編集画面から比較メモを保存し、一覧に表示する", async
   // 保存後は新規作成 URL から memoId 付き URL へ差し替わる。
   await expect(page).toHaveURL(/\/edit\?memoId=/);
 
-  // 一覧のメモタイトルは CardTitle（div）なので heading では引けない。
   await page.goto(`/${TEST_USER.username}`);
-  await expect(page.getByText(memoTitle)).toBeVisible();
+  await expect(page.getByRole("heading", { name: memoTitle })).toBeVisible();
 });
 
 test("保存済みメモを memoId 付き URL で開いて上書き保存できる", async ({

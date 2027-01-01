@@ -12,7 +12,9 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       {
         userAgent: "*",
         allow: ["/"],
-        disallow: ["/api/", "/edit", "/settings"],
+        // /edit と /settings は noindex で除外する。ここで拒否するとクローラーが
+        // noindex を読めず、リンク経由で URL だけが検索結果に残りうる。
+        disallow: ["/api/"],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,

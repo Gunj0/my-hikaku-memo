@@ -74,5 +74,56 @@ test("メモ一覧リンクから所有者のプロフィールへ遷移でき�
   await page.getByRole("link", { name: "メモ一覧" }).click();
 
   await expect(page).toHaveURL(`/${username}`);
-  await expect(page.getByRole("heading", { name: "比較メモ" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "比較メモ", exact: true })).toBeVisible();
+});
+
+test("公開メモは検索向けの見出し・説明・構造化データを持つ", async ({ page }) => {
+  await page.goto(await findPublicMemoPath(page));
+
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    PUBLIC_MEMO_TITLE,
+  );
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    /候補Aを価格で比較。結論は候補A。/,
+  );
+
+  const types = (
+    await page.locator('script[type="application/ld+json"]').allTextContents()
+  ).map((text) => JSON.parse(text)["@type"]);
+
+  expect(types).toEqual(["Article", "BreadcrumbList"]);
+});
+
+test("正規の表記でない memoId は 404 を返す", async ({ page }) => {
+  const memoPath = await findPublicMemoPath(page);
+
+  const response = await page.goto(`${memoPath}abc`);
+
+  expect(response?.status()).toBe(404);
+});
+
+test("主要ページの h1 は 1 つだけにする", async ({ page }) => {
+  for (const path of [
+    "/",
+    `/${PUBLIC_MEMO_USER.username}`,
+    "/terms",
+    "/privacy",
+    "/commercial-disclosure",
+  ]) {
+    await page.goto(path);
+    await expect(page.locator("h1"), path).toHaveCount(1);
+  }
+});
+
+test("sitemap.xml の lastmod は実際の更新日時だけを載せる", async ({
+  request,
+}) => {
+  const body = await (await request.get("/sitemap.xml")).text();
+  const entries = body.split("<url>").slice(1);
+  const find = (suffix: string) =>
+    entries.find((entry) => entry.includes(`${suffix}</loc>`));
+
+  expect(find("/terms")).not.toContain("<lastmod>");
+  expect(find(`/${PUBLIC_MEMO_USER.username}`)).toContain("<lastmod>");
 });

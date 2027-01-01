@@ -99,7 +99,7 @@ export default async function Home() {
         <Card className="overflow-hidden">
           <CardHeader className="space-y-4 pb-4 text-center">
             <div className="space-y-2">
-              <CardTitle className="text-2xl leading-tight md:text-3xl text-center">
+              <CardTitle as="h1" className="text-2xl leading-tight md:text-3xl text-center">
                 「なぜ選んだか」を、ちゃんと残そう
               </CardTitle>
               <CardDescription className="max-w-2xl text-md leading-6 text-muted-foreground mx-auto">
@@ -177,7 +177,7 @@ export default async function Home() {
                       </div>
                     </div>
                     <div>
-                      <CardTitle className="line-clamp-2 text-lg leading-7">
+                      <CardTitle as="h3" className="line-clamp-2 text-lg leading-7">
                         {memo.title}
                       </CardTitle>
                       <CardDescription className="mt-2">
@@ -198,7 +198,7 @@ export default async function Home() {
       <section className="gap-4 text-center">
         <Card className="border-border/80 bg-card/72">
           <CardHeader>
-            <CardTitle className="text-lg">比較メモを作成する</CardTitle>
+            <CardTitle as="h2" className="text-lg">比較メモを作成する</CardTitle>
             <CardDescription className="">
               比較したいものが決まっているなら、すぐにメモを開始できます
             </CardDescription>
