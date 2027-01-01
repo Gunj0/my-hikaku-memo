@@ -54,6 +54,10 @@ jobs:
       - name: OpenNext build
         run: pnpm exec opennextjs-cloudflare build
 
+      # worker.ts は OpenNext のビルドに含まれないため、別にまとめて確かめる。
+      - name: Bundle worker
+        run: pnpm exec wrangler deploy --dry-run
+
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 15

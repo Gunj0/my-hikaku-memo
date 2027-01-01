@@ -19,7 +19,7 @@ import {
 import { listRandomComparisonMemos } from "@/lib/server/comparison-memos";
 import { ArrowRightIcon, PlusCircleIcon, RefreshCwIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 
 export const dynamic = "force-dynamic";
 

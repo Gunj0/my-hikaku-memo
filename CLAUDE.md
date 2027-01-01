@@ -85,6 +85,8 @@ GadgetComparison
 - 上書き保存は編集の元にした `updatedAt`（`expectedUpdatedAt`）を UPDATE 文の条件に含め、別端末の更新と競合したら 409 を返す
 - 1 ユーザーあたりの保存件数は 30 件（`COMPARISON_MEMOS_MAX_COUNT_PER_USER`）。上限判定は INSERT 文の条件として評価し、超過時は 409 を返す
 - **同一リクエスト内で重複する読み取りは `src/lib/server/request-scope.ts` を経由する。** `generateMetadata` とページ本体は同じリクエストで走るため、直接取得すると DB 往復が倍になる。書き込み直後に再取得する関数はここへ置かない（同一リクエスト内で更新前の値を返すため）
+- **未ログイン向けの HTML は `worker.ts` が Next.js の手前でキャッシュから返す**（`src/lib/server/page-cache.ts`）。公開ページに新しい表示データを足すときは、その変更が `resolveEntry` の版（DB から読む更新状況）に反映されるか確認する。反映されないと古い内容が残る。`next dev` と E2E では動かないため、`pnpm preview` で確認する
+- **アプリ内リンクは `@/components/link` を使う**（`next/link` は ESLint で禁止）。先読みがリンクごとに Worker を起動し、CPU 制限を超えるため
 - DB スキーマは `migrations/` の SQL が唯一の正。スキーマ変更時は新しい migration ファイルを追加し、`pnpm db:migrate:local`（ローカル）/ `pnpm db:migrate`（本番、`pnpm deploy` にも組み込み済み）で適用する
 
 ### バリデーション
