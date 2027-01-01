@@ -16,6 +16,7 @@ pnpm test:unit        # Vitest ユニットテスト（src/**/*.test.{ts,tsx}）
 pnpm test:unit:watch  # Vitest ウォッチモード
 pnpm test:e2e         # Playwright E2E テスト（Chromium のみ）
 pnpm test:e2e:ui      # Playwright UI モードで実行
+pnpm ogp:generate     # サイト共通の OGP 画像（public/ogp.png）を再生成
 pnpm preview          # OpenNext Cloudflare プレビュー（PR 前に確認）
 pnpm deploy           # 本番 D1 へ migration 適用後、Cloudflare へデプロイ
 pnpm db:migrate       # 本番 D1 へ migration 適用のみ

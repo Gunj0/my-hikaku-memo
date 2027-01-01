@@ -12,6 +12,7 @@
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium",
     "test:e2e:ui": "playwright test --ui",
+    "ogp:generate": "pnpm dlx tsx scripts/generate-ogp.ts",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "deploy": "pnpm db:migrate && opennextjs-cloudflare build && opennextjs-cloudflare deploy",

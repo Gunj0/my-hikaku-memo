@@ -74,10 +74,14 @@ test("メモ一覧リンクから所有者のプロフィールへ遷移でき�
   await page.getByRole("link", { name: "メモ一覧" }).click();
 
   await expect(page).toHaveURL(`/${username}`);
-  await expect(page.getByRole("heading", { name: "比較メモ", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "比較メモ", exact: true }),
+  ).toBeVisible();
 });
 
-test("公開メモは検索向けの見出し・説明・構造化データを持つ", async ({ page }) => {
+test("公開メモは検索向けの見出し・説明・構造化データを持つ", async ({
+  page,
+}) => {
   await page.goto(await findPublicMemoPath(page));
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -147,4 +151,14 @@ test("OGP 画像は版番号付きの URL で PNG を返す", async ({ page, req
     expect(response.status(), path).toBe(200);
     expect(response.headers()["content-type"], path).toContain("image/png");
   }
+});
+
+test("存在しないメモの OGP 画像は共通の画像へ送る", async ({ request }) => {
+  const response = await request.get(
+    `/${PUBLIC_MEMO_USER.username}/999999/opengraph-image`,
+    { maxRedirects: 0 },
+  );
+
+  expect(response.status()).toBe(307);
+  expect(response.headers().location).toBe("/ogp.png");
 });
