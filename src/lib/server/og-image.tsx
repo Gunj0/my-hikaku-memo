@@ -131,15 +131,23 @@ function Brand() {
 
 /** 左の余白 64px を含む、文字を置く領域の幅。 */
 const TEXT_WIDTH = { withBars: 752, full: 1136 };
+const GLOW_RADIUS = 190;
 const CHART = { width: 340, height: 470, gap: 14, badge: 64 };
 
-/** 候補を棒で並べ、選んだ 1 本だけを光らせる。下端は画面の外へ抜ける。 */
+/**
+ * 候補を棒で並べ、選んだ 1 本だけを光らせる。下端は画面の外へ抜ける。
+ *
+ * 光は box-shadow ではなくグラデーションで描く。ぼかしは描画の CPU 時間を 4 倍以上に
+ * 増やし、Workers の CPU 制限を超えてサイト全体が 503（error 1102）になる。
+ */
 function Bars({ bars }: { bars: OgBar[] }) {
   const barWidth = Math.min(
     84,
     (CHART.width - CHART.gap * (bars.length - 1)) / bars.length,
   );
   const badgeSize = Math.min(CHART.badge, barWidth);
+  const selectedIndex = bars.findIndex((bar) => bar.selected);
+  const selectedBar = bars[selectedIndex];
 
   return (
     <div
@@ -155,6 +163,24 @@ function Bars({ bars }: { bars: OgBar[] }) {
         gap: CHART.gap,
       }}
     >
+      {selectedBar ? (
+        <div
+          style={{
+            position: "absolute",
+            left:
+              CHART.width -
+              (bars.length - selectedIndex) * (barWidth + CHART.gap) +
+              CHART.gap +
+              barWidth / 2 -
+              GLOW_RADIUS,
+            bottom: CHART.height * selectedBar.ratio - GLOW_RADIUS * 1.2,
+            width: GLOW_RADIUS * 2,
+            height: GLOW_RADIUS * 2,
+            background:
+              "radial-gradient(circle, rgba(86, 211, 100, 0.34) 0%, rgba(86, 211, 100, 0.12) 38%, rgba(86, 211, 100, 0) 70%)",
+          }}
+        />
+      ) : null}
       {bars.map((bar, index) => (
         <div
           key={index}
@@ -192,9 +218,6 @@ function Bars({ bars }: { bars: OgBar[] }) {
               background: bar.selected
                 ? `linear-gradient(180deg, #2ea043 0%, ${COLOR.selected} 100%)`
                 : `linear-gradient(180deg, ${COLOR.bar} 0%, #0d1322 100%)`,
-              boxShadow: bar.selected
-                ? "0 0 72px rgba(86, 211, 100, 0.45)"
-                : "none",
             }}
           />
         </div>
@@ -246,6 +269,10 @@ const SITE_COPY = {
   footer: "ログインなしで、すぐ始められます",
 };
 
+/**
+ * サイト共通の画像。リクエスト時には使わず、`pnpm ogp:generate` で public/ogp.png に
+ * 書き出す。静的ファイルなら Worker を起動せずに返せる。
+ */
 export async function renderSiteOgImage() {
   return new ImageResponse(
     <Frame bars={SAMPLE_BARS}>
