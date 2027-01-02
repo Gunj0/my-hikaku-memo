@@ -58,7 +58,9 @@ export default async function Home() {
   const websiteJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    // Google 検索のサイト名。name が採用されないときの候補を alternateName で渡す。
     name: "あなたの比較メモ",
+    alternateName: "My Hikaku Memo",
     url: getAbsoluteUrl("/", siteUrl),
     inLanguage: "ja-JP",
     description:
@@ -103,7 +105,7 @@ export default async function Home() {
                 「なぜ選んだか」を、ちゃんと残そう
               </CardTitle>
               <CardDescription className="max-w-2xl text-md leading-6 text-muted-foreground mx-auto">
-                <p>家電やガジェットの比較がしやすいメモアプリ</p>
+                <p>「あなたの比較メモ」は、家電やガジェットの比較がしやすいメモアプリ</p>
                 <p>今あなたが残した判断が、未来のあなたの判断軸に</p>
               </CardDescription>
             </div>
