@@ -58,12 +58,13 @@ export function AppHeader() {
               <p className="flex items-center gap-2 text-base font-semibold tracking-wider text-foreground">
                 <Image
                   src="/icon.svg"
-                  alt="My Hikaku Memo"
+                  alt=""
                   width={128}
                   height={128}
                   className="text-center h-7 w-7"
                 />
-                あなたの比較メモ β
+                <span>あなたの比較メモ</span>
+                <span>β</span>
               </p>
             </Link>
           </div>
@@ -124,12 +125,13 @@ export function AppHeader() {
                   <p className="flex items-center text-center text-foreground mx-auto mb-5">
                     <Image
                       src="/icon.svg"
-                      alt="My Hikaku Memo"
+                      alt=""
                       width={48}
                       height={48}
                       className="text-center mr-2"
                     />
-                    <span className="text-xl font-bold">あなたの比較メモ β</span>
+                    <span className="text-xl font-bold">あなたの比較メモ</span>
+                    <span className="ml-2 text-xl font-bold">β</span>
                   </p>
                   <DialogTitle className="text-center">
                     無料で作り始められます

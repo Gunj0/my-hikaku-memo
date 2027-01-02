@@ -67,8 +67,19 @@ test("ホーム初期表示でヘッダーを表示する", async ({ page }) => 
   await page.goto("/");
 
   await expect(
-    page.getByRole("link", { name: /My Hikaku Memo あなたの比較メモ β/ }),
+    page.getByRole("link", { name: /^あなたの比較メモ\s*β$/ }),
   ).toBeVisible();
+
+  // Google 検索のサイト名は、ホームの WebSite と本文の名前が揃っているかで決まる。
+  const jsonLd = (
+    await page.locator('script[type="application/ld+json"]').allTextContents()
+  ).map((text) => JSON.parse(text));
+  expect(jsonLd.filter((item) => item["@type"] === "WebSite")).toEqual([
+    expect.objectContaining({
+      name: "あなたの比較メモ",
+      alternateName: "My Hikaku Memo",
+    }),
+  ]);
 
   const signInTrigger = page.getByRole("button", { name: "ログイン" });
   await expect(signInTrigger).toBeVisible();
